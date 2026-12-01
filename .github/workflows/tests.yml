@@ -21,7 +21,7 @@ jobs:
         ref: ${{ github.head_ref }}
         
     - name: HACS Action
-      uses: hacs/action@22.5.0
+      uses: hacs/action@main
       with:
           category: integration
 
