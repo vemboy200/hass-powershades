@@ -3,7 +3,7 @@ The Home Assistant Powershades integration allows to control your [Powershades](
 
 If you have RF shades it is recommended you buy a [Bond Bridge](https://bondhome.io/) and connect your RF shades using that, then connect it to Home Assistant using the [built in integration](https://www.home-assistant.io/integrations/bond/). If you already have Powershade's RF Hub, please open an issue and report what the results are trying to connect the hub to Home Assistant using this integration.
 
-This integration shares its UDP protocol implementation with the [minimal cover-only version of PowerShades submitted to Home Assistant core](https://github.com/home-assistant/core/pull/173830), via the [pyowershades](https://pypi.org/project/pyowershades/) PyPI library. This custom integration is where the fuller feature set (buttons, sensors, diagnostics, services) lives while those land in core as follow-up PRs one at a time.
+The shades' UDP protocol is implemented in the [pyowershades](https://github.com/vemboy200/pyowershades) library ([PyPI](https://pypi.org/project/pyowershades/)), which this integration uses.
 
 ## How you can use this integration
 This intgeration can be used to control your Powershades shades, you can have it open in the morning to get you out of the bed, or close them at sunset for extra privacy. 
