@@ -217,7 +217,28 @@ mode: single
 ### Cover entity shows as unavailable 
 - This means that Home Assistant could not communicate to the shade, make sure home assistant can access port 42 on your shade, and that UDP broadcasts can be routed between different subnets if needed.
 - It could also mean that your shade is not connected to your local network
-- If it's only unavailable for anywhere from 10 seconds to a couple of minutes and then recovers on its own, that comes from the shade itself, not your network or Home Assistant. The shade briefly stops responding to local commands, then recovers at the same moment its green status LED lights up - you can see this by enabling the LED Color sensor (disabled by default) and comparing its history with the cover's. This is believed to be related to the shade's own connection to PowerShades' cloud dashboard. If it keeps happening every minute or two instead of about once a day, the shade's cloud connection has probably been turned off - see Cloud connection above. See [pyowershades' known behaviors](https://github.com/vemboy200/Pyowershades/blob/main/docs/KNOWN_BEHAVIORS.md) for the details.
+- If it's only unavailable for anywhere from 10 seconds to a couple of minutes and then recovers on its own, that comes from the shade itself, not your network or Home Assistant. The shade briefly stops responding to local commands, then recovers at the same moment its green status LED lights up - you can see this by enabling the LED Color sensor (disabled by default) and comparing its history with the cover's. This is believed to be related to the shade's own connection to PowerShades' cloud dashboard. If it keeps happening every minute or two instead of about once a day, the shade's cloud connection has probably been turned off - see Cloud connection above. If its green LED is blinking 4 times in a loop, it's trying and failing to reach PowerShades' cloud - see What the shade's LEDs mean below. See [pyowershades' known behaviors](https://github.com/vemboy200/Pyowershades/blob/main/docs/KNOWN_BEHAVIORS.md) for the details.
+### What the shade's LEDs mean
+
+PowerShades' LED guide for shades on firmware 100 and newer ("+100 firmware, version 2"; the installed version is on the device page) lists these patterns:
+
+- **Power on:** the green LED blinks fast 3 times.
+- **Network connection:** a single LED blinks a repeating count. Green means the shade uses DHCP, red means it has a static IP. The red LED has no 3-blink code.
+
+| Blinks | Meaning |
+|---|---|
+| 1 | Looking for a network connection, no link detected |
+| 2 | Link down (stays here for 1 minute if the connection doesn't come back) |
+| 3 | Getting an IP address from DHCP (green only) |
+| 4 | Trying to connect to PowerShades' cloud server |
+| Solid | Normal operation, connected to PowerShades' cloud |
+
+- **Errors:** green and red alternate at the same speed. 2 blinks is a low battery warning, 3 is overcurrent, and 4 is a stall.
+
+In practice, on a Gen 1 shade (firmware 109), "solid" lasts about 2 minutes after each new cloud connection and then the LED goes off, rather than staying on. Repeating 4 blinks means the shade can reach your network but not PowerShades' cloud, for example because of a DNS block, a firewall rule, or a local stand-in server that's down. That's also when brief unavailable periods become frequent (see above).
+
+The LED Color sensor is read every 10 seconds, so it can't count blinks. It only shows short green blips. To read a code, watch the shade itself.
+
 ### HACS Installation Issues
 
 If you encounter errors when installing via HACS:
