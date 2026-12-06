@@ -171,7 +171,7 @@ All communication between Home Assistant and the shade is local and doesn't leav
 | The cloud's name doesn't resolve (for example a DNS block) | Drops out of Home Assistant for about 12 seconds every 5-10 minutes |
 | The name resolves but nothing answers (seen when a local stand-in server was down for about 10 hours after a power cut) | Blinks its green LED 4 times in a loop (see What the shade's LEDs mean below), but stays available |
 | The shade's own cloud connection turned off (the old Allow Cloud Connection switch, or Config.NET) | Drops out every minute or two (see Cloud connection above) |
-| Full internet outage | Untested, so which of the above you'd get is unknown |
+| Full internet outage | Untested. The shade only reaches out to the cloud when it opens a new connection: at its daily check-in, or when its open connection breaks. So an outage that doesn't overlap one of those likely goes unnoticed. If it does overlap one, which of the rows above you'd get is unknown |
 | [powershades-cloud-stub](https://github.com/vemboy200/powershades-cloud-stub) | Same as normal: one short blip a day (week-long test on two Gen 1 shades) |
 
 If you'd rather keep the shades off the internet entirely, [powershades-cloud-stub](https://github.com/vemboy200/powershades-cloud-stub) is a small server that stands in for PowerShades' cloud on your own network. With the stub in place, the official PowerShades app can't control the shades away from home, and Check for Updates and firmware installs won't work. Gen 2 shades haven't been tested with it.
