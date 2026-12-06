@@ -163,7 +163,18 @@ Home Assistant's `iot_class` manifest field only allows a single value, and this
 
 The cover's "Opening"/"Closing"/"Open"/"Closed" state is read directly from the device rather than guessed: `is_closed` comes straight from the reported position (0%), and the opening/closing indication comes from the shade's own `motor_state` field (idle, moving up, or moving down) obtained via Get Debug Info — no heuristic or position-delta guessing is involved.
 
-All communication between Home Assistant and the shade is local and doesn't leave your house, which is kind of weird considering that in the official Powershades app, all data goes through their cloud. The one exception is Check for Updates and installing a firmware update (see Firmware Updates above) - those explicitly ask the shade itself to reach out to PowerShades' cloud, so they only happen if you press one of those buttons. The device will work without an internet connection in the short term. It is unknown how the device will behave without an internet connection long term.
+All communication between Home Assistant and the shade is local and doesn't leave your house, which is kind of weird considering that in the official Powershades app, all data goes through their cloud. The one exception is Check for Updates and installing a firmware update (see Firmware Updates above) - those explicitly ask the shade itself to reach out to PowerShades' cloud, so they only happen if you press one of those buttons. Local control keeps working when the shade can't reach PowerShades' cloud, but how well depends on how it fails to get there:
+
+| What happens | What the shade does |
+|---|---|
+| Cloud reachable (normal) | About one short unavailable blip a day, when it reconnects |
+| The cloud's name doesn't resolve (for example a DNS block) | Drops out of Home Assistant for about 12 seconds every 5-10 minutes |
+| The name resolves but nothing answers (seen when a local stand-in server was down for about 10 hours after a power cut) | Blinks its green LED 4 times in a loop (see What the shade's LEDs mean below), but stays available |
+| The shade's own cloud connection turned off (the old Allow Cloud Connection switch, or Config.NET) | Drops out every minute or two (see Cloud connection above) |
+| Full internet outage | Untested. The shade only reaches out to the cloud when it opens a new connection: at its daily check-in, or when its open connection breaks. So an outage that doesn't overlap one of those likely goes unnoticed. If it does overlap one, which of the rows above you'd get is unknown |
+| [powershades-cloud-stub](https://github.com/vemboy200/powershades-cloud-stub) | Same as normal: one short blip a day (week-long test on two Gen 1 shades) |
+
+If you'd rather keep the shades off the internet entirely, [powershades-cloud-stub](https://github.com/vemboy200/powershades-cloud-stub) is a small server that stands in for PowerShades' cloud on your own network. With the stub in place, the official PowerShades app can't control the shades away from home, and Check for Updates and firmware installs won't work. Gen 2 shades haven't been tested with it.
 
 ### Automation Examples
 
