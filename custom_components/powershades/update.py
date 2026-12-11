@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from homeassistant.components.update import (
     UpdateDeviceClass,
     UpdateEntity,
@@ -37,8 +35,12 @@ async def async_setup_entry(
 
 
 class PowerShadesFirmwareUpdate(PowerShadesEntity, UpdateEntity):
-    """Reports and triggers a PowerShades firmware update via the
-    device's own cloud dashboard (op 0x44), not a local file upload.
+    """Reports a PowerShades firmware update via the device's own cloud
+    dashboard (op 0x44), not a local file upload.
+
+    There's no Install: the install trigger has never been seen working
+    on real hardware (the update check itself has never answered on the
+    maintainer's shades), so it was removed until it can be confirmed.
 
     latest_version only ever changes when the Check for Updates button
     is pressed - it's never fetched automatically at setup or on a poll,
@@ -52,9 +54,7 @@ class PowerShadesFirmwareUpdate(PowerShadesEntity, UpdateEntity):
     # PROGRESS is required for HA core to actually use the in_progress
     # property below instead of an internal flag this integration never
     # sets - see UpdateEntity.in_progress's own docstring.
-    _attr_supported_features = (
-        UpdateEntityFeature.INSTALL | UpdateEntityFeature.PROGRESS
-    )
+    _attr_supported_features = UpdateEntityFeature.PROGRESS
 
     def __init__(self, coordinator: PowerShadesCoordinator) -> None:
         """Initialize the update entity."""
@@ -88,9 +88,3 @@ class PowerShadesFirmwareUpdate(PowerShadesEntity, UpdateEntity):
         path (e.g. one started from the vendor's own app).
         """
         return _TCP_FIRMWARE_UPDATE_ERROR_CODE in self.coordinator.data.error_list
-
-    async def async_install(
-        self, version: str | None, backup: bool, **kwargs: Any
-    ) -> None:
-        """Trigger the device to install the latest firmware."""
-        await self.coordinator.async_install_update()

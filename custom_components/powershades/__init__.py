@@ -198,14 +198,12 @@ def _async_check_server_hostname(
     independent of whether Check for Updates has ever been pressed, so a
     redirected device is surfaced proactively rather than only being
     discovered the next time someone tries to use the firmware update
-    feature. async_install_update also re-checks this itself as a hard
-    block - this issue is the proactive warning, that's the backstop.
-    Fixable via repairs.py's one-click reset to the factory value for the
-    shade's generation (or the powershades.set_server_hostname service
-    directly) - both call
-    coordinator.async_set_server_hostname, which re-reads the device to
-    confirm the write actually took before this issue is considered
-    resolved.
+    feature. On Gen 1 it's fixable via repairs.py's one-click reset to
+    the factory value (or the powershades.set_server_hostname service
+    directly) - both call coordinator.async_set_server_hostname, which
+    re-reads the device to confirm the write actually took before this
+    issue is considered resolved. The write hasn't been tested on Gen 2,
+    so there the issue only explains how to fix it with Config.NET.
     """
     hostname = coordinator.server_hostname
     if not hostname or hostname in TRUSTED_SERVER_HOSTNAMES.values():
@@ -217,15 +215,20 @@ def _async_check_server_hostname(
     if expected is None:
         # Get Device ID didn't answer this setup, so the generation (and
         # the right value to reset to) is unknown. The next setup checks
-        # again; install is still blocked meanwhile.
+        # again.
         return
+    fixable = coordinator.hw_version == "Gen 1"
     ir.async_create_issue(
         hass,
         DOMAIN,
         issue_id,
-        is_fixable=True,
+        is_fixable=fixable,
         severity=ir.IssueSeverity.CRITICAL,
-        translation_key="untrusted_server_hostname",
+        translation_key=(
+            "untrusted_server_hostname"
+            if fixable
+            else "untrusted_server_hostname_manual"
+        ),
         translation_placeholders={
             "name": entry.title,
             "hostname": hostname,

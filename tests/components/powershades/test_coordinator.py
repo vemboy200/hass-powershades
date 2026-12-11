@@ -9,7 +9,6 @@ from homeassistant.exceptions import HomeAssistantError
 from pyowershades import (
     ADMIN_ACCESS_PAYLOAD,
     CLOUD_UPDATE_CHECK_PAYLOAD,
-    CLOUD_UPDATE_INSTALL_PAYLOAD,
     LIMIT_LOWER,
     LIMIT_UPPER,
     OP_ADMIN_ACCESS,
@@ -590,117 +589,12 @@ async def test_async_check_for_update_failure_raises(coordinator) -> None:
     }
 
 
-async def test_async_install_update_sends_trigger_flag(coordinator) -> None:
-    """Triggering an install sends the install flag and awaits the
-    normal command acknowledgment, like every other command here."""
-    await coordinator.async_install_update()
-
-    coordinator.connection.async_request.assert_any_call(
-        OP_CLOUD_UPDATE, CLOUD_UPDATE_INSTALL_PAYLOAD
-    )
-
-
-async def test_async_install_update_failure_raises(coordinator) -> None:
-    """If the device doesn't acknowledge the trigger, the failure is
-    raised the same way as any other unacknowledged command."""
-
-    async def fake_request(op, payload=b"", timeout=None, retries=None):
-        raise PowerShadesTimeoutError("no reply")
-
-    coordinator.connection.async_request = AsyncMock(side_effect=fake_request)
-
-    with pytest.raises(HomeAssistantError) as exc_info:
-        await coordinator.async_install_update()
-
-    assert exc_info.value.translation_key == "command_not_acknowledged"
-
-
-async def test_async_install_update_blocked_on_untrusted_hostname(coordinator) -> None:
-    """Install re-reads server_hostname fresh and refuses outright if it
-    isn't PowerShades' own domain - the actual install command is never
-    sent to the device."""
-    coordinator.server_hostname = "dashboard.powershades.com"  # stale, from setup
-
-    async def fake_request(op, payload=b"", timeout=None, retries=None):
-        if op == OP_GET_SERIAL:
-            return serial_packet(server_hostname="evil.example.com")
-        return b""
-
-    coordinator.connection.async_request = AsyncMock(side_effect=fake_request)
-
-    with pytest.raises(HomeAssistantError) as exc_info:
-        await coordinator.async_install_update()
-
-    assert exc_info.value.translation_domain == DOMAIN
-    assert exc_info.value.translation_key == "untrusted_server_hostname_blocked"
-    assert exc_info.value.translation_placeholders == {
-        "ip_address": coordinator.ip_address,
-        "hostname": "evil.example.com",
-    }
-    # The stale cached value was updated to the freshly-read one.
-    assert coordinator.server_hostname == "evil.example.com"
-    ops = [call.args[0] for call in coordinator.connection.async_request.call_args_list]
-    assert OP_CLOUD_UPDATE not in ops
-
-
-async def test_async_install_update_allowed_on_trusted_hostname(coordinator) -> None:
-    """Install proceeds normally when a fresh read confirms PowerShades'
-    own domain (the coordinator fixture's default)."""
-    await coordinator.async_install_update()
-
-    coordinator.connection.async_request.assert_any_call(OP_GET_SERIAL)
-    coordinator.connection.async_request.assert_any_call(
-        OP_CLOUD_UPDATE, CLOUD_UPDATE_INSTALL_PAYLOAD
-    )
-    assert coordinator.server_hostname == "dashboard.powershades.com"
-
-
-async def test_async_install_update_allowed_on_gen2_hostname(coordinator) -> None:
-    """Gen 2's factory hostname is PowerShades' own too, so it doesn't
-    block an install."""
-
-    async def fake_request(op, payload=b"", timeout=None, retries=None):
-        if op == OP_GET_SERIAL:
-            return serial_packet(server_hostname="cloudserver.powershades.com")
-        return build_packet(op)
-
-    coordinator.connection.async_request = AsyncMock(side_effect=fake_request)
-
-    await coordinator.async_install_update()
-
-    coordinator.connection.async_request.assert_any_call(
-        OP_CLOUD_UPDATE, CLOUD_UPDATE_INSTALL_PAYLOAD
-    )
-
-
-async def test_async_install_update_allowed_when_fresh_read_fails(
-    coordinator,
-) -> None:
-    """If the fresh Get Serial Number read times out, install still
-    proceeds using whatever was last known, rather than blocking on an
-    unrelated connectivity hiccup."""
-    assert coordinator.server_hostname is None
-
-    async def fake_request(op, payload=b"", timeout=None, retries=None):
-        if op == OP_GET_SERIAL:
-            raise PowerShadesTimeoutError("no reply")
-        return b""
-
-    coordinator.connection.async_request = AsyncMock(side_effect=fake_request)
-
-    await coordinator.async_install_update()
-
-    coordinator.connection.async_request.assert_any_call(
-        OP_CLOUD_UPDATE, CLOUD_UPDATE_INSTALL_PAYLOAD
-    )
-    assert coordinator.server_hostname is None
-
-
 async def test_async_set_server_hostname_confirms_by_reading_back(
     coordinator,
 ) -> None:
     """Setting the hostname sends the write, then reads Get Serial Number
     back to confirm the device actually stored it."""
+    coordinator.hw_version = "Gen 1"
     calls: list[tuple[int, bytes]] = []
 
     async def fake_request(op, payload=b"", timeout=None, retries=None):
@@ -727,6 +621,7 @@ async def test_async_set_server_hostname_confirms_by_reading_back(
 async def test_async_set_server_hostname_write_not_acknowledged(coordinator) -> None:
     """If the write itself isn't acknowledged, the failure is raised the
     same way as any other unacknowledged command."""
+    coordinator.hw_version = "Gen 1"
 
     async def fake_request(op, payload=b"", timeout=None, retries=None):
         raise PowerShadesTimeoutError("no reply")
@@ -742,6 +637,7 @@ async def test_async_set_server_hostname_write_not_acknowledged(coordinator) -> 
 async def test_async_set_server_hostname_readback_timeout_raises(coordinator) -> None:
     """If the write is acknowledged but the confirmation read times out,
     the failure is raised rather than optimistically assuming success."""
+    coordinator.hw_version = "Gen 1"
 
     async def fake_request(op, payload=b"", timeout=None, retries=None):
         if op == OP_SET_SERVER_HOSTNAME:
@@ -761,6 +657,7 @@ async def test_async_set_server_hostname_readback_timeout_raises(coordinator) ->
 async def test_async_set_server_hostname_readback_mismatch_raises(coordinator) -> None:
     """If the device reports back a different hostname than what was
     just written, that's treated as a failed write, not success."""
+    coordinator.hw_version = "Gen 1"
 
     async def fake_request(op, payload=b"", timeout=None, retries=None):
         if op == OP_GET_SERIAL:
@@ -774,3 +671,20 @@ async def test_async_set_server_hostname_readback_mismatch_raises(coordinator) -
 
     assert exc_info.value.translation_key == "server_hostname_not_confirmed"
     assert coordinator.server_hostname is None
+
+
+@pytest.mark.parametrize("hw_version", ["Gen 2", None])
+async def test_async_set_server_hostname_gen1_only(coordinator, hw_version) -> None:
+    """The hostname write has only been confirmed on Gen 1, so anything
+    else is refused before a packet is sent."""
+    coordinator.hw_version = hw_version
+
+    with pytest.raises(HomeAssistantError) as exc_info:
+        await coordinator.async_set_server_hostname("dashboard.powershades.com")
+
+    assert exc_info.value.translation_key == "server_hostname_gen1_only"
+    assert exc_info.value.translation_placeholders == {
+        "ip_address": coordinator.ip_address,
+        "hw_version": hw_version or "unknown",
+    }
+    coordinator.connection.async_request.assert_not_called()

@@ -84,7 +84,7 @@ rules:
     refresh, services, admin-gated Gen 1 motor
     speed set, the tight-poll wait-for-stop loop and its timeout, Cloud Update
     Check/Trigger, Set Server Hostname's write-then-confirm-by-readback pattern,
-    the untrusted-server-hostname hard block on install), protocol parsing/building,
+    and that it's Gen 1 only), protocol parsing/building,
     and the cover (including the Gen 1 speed presets and the end-to-end
     reset-after-move wiring), button (including Check for Updates), sensor
     (including the Gen 2-only desired RPM sensor's conditional creation),
@@ -92,10 +92,10 @@ rules:
     switch's RestoreEntity behavior), number (including the Gen 1-only Reset
     Speed To number's RestoreNumber/seeding behavior), update (installed/latest
     version wiring, the version-mismatch/no-update states, the best-effort
-    in_progress signal, and install triggering the device) platforms;
+    in_progress signal, and that there's no Install) platforms;
     __init__.py's setup/unload flow (RF Gateway and untrusted-server-hostname
     repair issues created and cleared correctly); services.py's
-    set_server_hostname (validation, and that a successful correction clears
+    set_server_hostname (validation, admin-only, and that a successful correction clears
     the repair issue immediately rather than waiting for the next reload); and
     repairs.py's fix flow (the confirm form's placeholders, a successful reset,
     and the error path shown when the write can't be confirmed)
@@ -166,8 +166,8 @@ rules:
     miscalibrate the shade's travel range. Jog/Step
     stay enabled since jogging/stepping the other way undoes them. The Speed number entity is deliberately enabled by default instead - it's meant for
     active use (e.g. slower for nighttime automations, faster for manual use), not a
-    rarely-touched setting, even though setting it is admin-gated and unverified
-    against real hardware. Reset Speed After Move and Reset Speed To (Gen 1 only,
+    rarely-touched setting. Setting it is admin-gated on the device and has been
+    tested on a Gen 1 shade (README: Tested on real hardware). Reset Speed After Move and Reset Speed To (Gen 1 only,
     same restriction as the cover's speed presets) are also enabled by default -
     they're how a user discovers and controls the reset-after-move behavior at all,
     so hiding them by default would defeat the point. Check for Updates and the
@@ -202,17 +202,17 @@ rules:
     user needs to act on; a non-fixable warning repair issue is created (and
     cleared on unload) if the device identifies as an RF Gateway rather than a
     PoE Shade instead, since this integration is only built and tested against
-    PoE shades and that's a persistent fact worth surfacing. A fixable critical
+    PoE shades and that's a persistent fact worth surfacing. A critical
     repair issue is also created (and cleared on unload) if the device's Server
     Hostname setting isn't PowerShades' own domain - checked at every setup via
     Get Serial Number's server_hostname field, independent of whether Check for
-    Updates/Install has ever been used. repairs.py provides a one-click Fix
+    Updates has ever been used. On Gen 1, repairs.py provides a one-click Fix
     flow that resets it back to the trusted domain via
     coordinator.async_set_server_hostname (the same method the
     powershades.set_server_hostname service uses for setting it to any other
     value), re-reading the device to confirm the write actually took before
-    the issue is considered resolved. async_install_update also re-checks this
-    fresh as a hard block regardless of whether the issue has been seen yet
+    the issue is considered resolved. The write is only tested on Gen 1, so on
+    Gen 2 the issue isn't fixable and explains how to fix it with Config.NET.
   stale-devices: exempt
   comment: |
     single device per config entry, nothing to go stale independently

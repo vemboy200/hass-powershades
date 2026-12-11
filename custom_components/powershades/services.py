@@ -11,6 +11,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.service import async_register_admin_service
 
 from .const import DOMAIN
 from .coordinator import PowerShadesConfigEntry, PowerShadesCoordinator
@@ -85,7 +86,9 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
         _async_check_server_hostname(hass, coordinator.config_entry, coordinator)
 
-    hass.services.async_register(
+    # Admin-only: it changes where the shade's own cloud connection goes.
+    async_register_admin_service(
+        hass,
         DOMAIN,
         "set_server_hostname",
         set_server_hostname,

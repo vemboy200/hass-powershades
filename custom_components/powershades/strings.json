@@ -50,7 +50,7 @@
                 "step": {
                     "confirm": {
                         "title": "Reset Server Hostname",
-                        "description": "Your shade's Server Hostname setting is currently \"{hostname}\", not \"{expected}\". This setting controls where the shade's own cloud-facing commands connect - including Check for Updates, the Firmware update entity, and the official PowerShades app's remote (away-from-home) control - and it can be changed by anyone on your network, since PowerShades' protocol has no authentication for this.\n\nAn untrusted hostname here means remote-control commands for this shade could be going to a server that isn't PowerShades' own, not just firmware/version info.\n\nThe Firmware update entity's Install action is blocked while this is set to an untrusted value. Checking for updates still works, but its \"latest version\" result should not be trusted until this is corrected.\n\nSelect Submit to reset it back to PowerShades' own domain, \"{expected}\", or use the powershades.set_server_hostname service directly if you'd rather set a different value."
+                        "description": "Your shade's Server Hostname setting is currently \"{hostname}\", not \"{expected}\". This setting controls where the shade's own cloud-facing commands connect - including Check for Updates, the Firmware update entity, and the official PowerShades app's remote (away-from-home) control - and it can be changed by anyone on your network, since PowerShades' protocol has no authentication for this.\n\nAn untrusted hostname here means remote-control commands for this shade could be going to a server that isn't PowerShades' own, not just firmware/version info.\n\nSelect Submit to reset it back to PowerShades' own domain, \"{expected}\", or use the powershades.set_server_hostname service directly if you'd rather set a different value."
                     }
                 },
                 "error": {
@@ -60,6 +60,10 @@
                     "not_loaded": "{name} isn't loaded right now, so its Server Hostname can't be changed. Once the shade is back, try again."
                 }
             }
+        },
+        "untrusted_server_hostname_manual": {
+            "title": "{name} is not configured to talk to PowerShades' own servers",
+            "description": "Your shade's Server Hostname setting is currently \"{hostname}\", not \"{expected}\". This setting controls where the shade's own cloud-facing commands connect - including Check for Updates and the official PowerShades app's remote (away-from-home) control - and it can be changed by anyone on your network, since PowerShades' protocol has no authentication for this.\n\nChanging it from Home Assistant has only been tested on Gen 1 shades, so it isn't offered for this one. To reset it to \"{expected}\", use PowerShades Config.NET."
         }
     },
     "exceptions": {
@@ -96,14 +100,14 @@
         "update_check_not_confirmed": {
             "message": "Shade at {ip_address} did not respond to the update check. Some shades never answer it on their current firmware, even though they're otherwise working normally."
         },
-        "untrusted_server_hostname_blocked": {
-            "message": "Refusing to install: shade at {ip_address} is configured to talk to \"{hostname}\", not PowerShades' own servers. See the repair issue for details."
-        },
         "invalid_server_hostname": {
             "message": "Server hostname must be 1-120 ASCII characters."
         },
         "server_hostname_not_confirmed": {
             "message": "Shade at {ip_address} did not confirm its new server hostname."
+        },
+        "server_hostname_gen1_only": {
+            "message": "Setting the server hostname is only supported on Gen 1 devices - {ip_address} reports {hw_version}."
         }
     },
     "selector": {
