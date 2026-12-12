@@ -146,7 +146,12 @@ These are the writes that change a shade's stored settings or its cloud connecti
 | Server hostname (`powershades.set_server_hostname`, repair Fix button) | Gen 1 PoE shade, firmware 109 | Set three times on Nov 27, 2026: to a `.local` name, to a LAN IP, then back to `dashboard.powershades.com`. Each new value was read back from the shade. The shade kept its open cloud connection and used the new hostname on its next connect (looked up in DNS: the `.local` name and the IP both failed to connect, the PowerShades hostname worked). Gen 1 only, admin-only. |
 | Firmware install | Not tested | Removed in v1.1.8. The update check has never answered on a real shade, so there has never been an update to install. |
 
-No Gen 2 shade has been tested with this integration.
+Gen 2 has one report so far, [#17](https://github.com/vemboy200/hass-powershades/issues/17): POE2 motors on firmware 231(B), in October 2026.
+
+- **Setup:** on v1.1.0, adding those shades stopped them from moving from any control, even Config.NET and the shade's web page, until a factory reset. The main suspect is the motor speed read at setup, which only goes to Gen 1 since v1.1.1.
+- **Hostname:** the repair's Fix button wrote Gen 1's hostname (`dashboard.powershades.com`) back then. The shades stored it, so the write itself works on Gen 2, but it was the wrong value for Gen 2 and cut them off from PowerShades' cloud. Since v1.1.2 the right Gen 2 hostname (`cloudserver.powershades.com`) is accepted.
+
+Nobody has reported back on Gen 2 since, so whether setting the right Gen 2 hostname brings the cloud connection back is still unknown. Because of that, the hostname service and Fix button stay Gen 1 only for now.
 
 ### Services
 
