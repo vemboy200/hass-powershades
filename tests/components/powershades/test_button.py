@@ -105,18 +105,31 @@ async def test_jog_step_buttons_enabled_by_default(
     assert not entry.disabled
 
 
-async def test_check_for_updates_enabled_by_default(
+async def test_check_for_updates_disabled_by_default(
     hass: HomeAssistant, config_entry
 ) -> None:
-    """Check for Updates is a safe, read-only cloud query, so it's
-    enabled by default like reboot/identify."""
+    """Check for Updates is disabled by default: it has never answered
+    on a real shade, so it would only ever fail."""
     registry = er.async_get(hass)
     entry = registry.async_get("button.powershade_bedroom_shade_check_for_updates")
 
     assert entry is not None
-    assert not entry.disabled
+    assert entry.disabled
 
 
+async def test_firmware_update_entity_disabled_by_default(
+    hass: HomeAssistant, config_entry
+) -> None:
+    """The Firmware update entity is disabled by default too, so it
+    doesn't sit at unknown on every install. (Lives here because
+    test_update.py forces every entity on.)"""
+    entry = er.async_get(hass).async_get("update.powershade_bedroom_shade_firmware")
+
+    assert entry is not None
+    assert entry.disabled
+
+
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
 async def test_check_for_updates_stores_latest_version(
     hass: HomeAssistant, config_entry
 ) -> None:

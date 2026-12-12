@@ -117,6 +117,9 @@ BUTTONS: tuple[PowerShadesButtonDescription, ...] = (
         translation_key="check_for_updates",
         device_class=ButtonDeviceClass.UPDATE,
         entity_category=EntityCategory.DIAGNOSTIC,
+        # The check has never answered on a real shade (README: Firmware
+        # Updates), so it's opt-in rather than a button that always fails.
+        entity_registry_enabled_default=False,
         press_fn=lambda coordinator: coordinator.async_check_for_update(),
     ),
 )

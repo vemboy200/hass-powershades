@@ -2,9 +2,9 @@
 
 from unittest.mock import AsyncMock
 
+import pytest
 from homeassistant.components.update import UpdateEntityFeature
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
 from pyowershades import OP_CLOUD_UPDATE
 
 from custom_components.powershades import coordinator as coordinator_module
@@ -13,16 +13,7 @@ from .conftest import cloud_update_packet
 
 ENTITY_ID = "update.powershade_bedroom_shade_firmware"
 
-
-async def test_update_entity_created_and_enabled(
-    hass: HomeAssistant, config_entry
-) -> None:
-    """The firmware update entity is registered and enabled by default."""
-    registry = er.async_get(hass)
-    entry = registry.async_get(ENTITY_ID)
-
-    assert entry is not None
-    assert not entry.disabled
+pytestmark = pytest.mark.usefixtures("entity_registry_enabled_by_default")
 
 
 async def test_installed_version_reflects_firmware_version(

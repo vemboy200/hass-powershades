@@ -171,9 +171,8 @@ rules:
     same restriction as the cover's speed presets) are also enabled by default -
     they're how a user discovers and controls the reset-after-move behavior at all,
     so hiding them by default would defeat the point. Check for Updates and the
-    firmware update entity are also enabled by default - checking is a safe, read-only
-    cloud query (not admin-gated, and the device does its own fetch), so there's no
-    accidental-miscalibration-style risk the way there is for the limit buttons
+    firmware update entity are disabled by default - the check has never answered
+    on a real shade, so enabled they'd only ever show unknown and fail
   entity-translations: done
   comment: |
     button, sensor, binary_sensor, switch, number and update entities use translation_key

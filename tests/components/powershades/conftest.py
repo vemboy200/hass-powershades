@@ -1,7 +1,8 @@
 """Fixtures for PowerShades tests."""
 
 import struct
-from unittest.mock import AsyncMock, patch
+from collections.abc import Generator
+from unittest.mock import AsyncMock, PropertyMock, patch
 
 import pytest
 from pyowershades import (
@@ -301,3 +302,15 @@ async def config_entry(hass, mock_connection):
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     return entry
+
+
+@pytest.fixture
+def entity_registry_enabled_by_default() -> Generator[None]:
+    """Create every entity enabled, even ones disabled by default
+    (same as Home Assistant core's fixture of this name)."""
+    with patch(
+        "homeassistant.helpers.entity.Entity.entity_registry_enabled_default",
+        new_callable=PropertyMock,
+        return_value=True,
+    ):
+        yield
