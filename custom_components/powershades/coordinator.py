@@ -616,14 +616,15 @@ class PowerShadesCoordinator(DataUpdateCoordinator[PowerShadesData]):
         device actually stored the new value, rather than trusting the
         ack alone.
 
-        Gen 1 only: the write and its readback were confirmed on a Gen 1
-        shade (firmware 109), but no Gen 2 shade has been tested, so this
-        refuses on anything other than a confirmed Gen 1 device.
+        The write has been seen landing on both generations: a Gen 1
+        shade (firmware 109) and a Gen 2 shade (firmware 231(B), issue
+        #17). It refuses while the generation is unknown, since that's
+        also what picks the right factory value to reset to.
         """
-        if self.hw_version != "Gen 1":
+        if self.hw_version not in ("Gen 1", "Gen 2"):
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
-                translation_key="server_hostname_gen1_only",
+                translation_key="server_hostname_generation_unknown",
                 translation_placeholders={
                     "ip_address": self.ip_address,
                     "hw_version": self.hw_version or "unknown",

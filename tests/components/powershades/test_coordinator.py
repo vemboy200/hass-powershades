@@ -673,18 +673,17 @@ async def test_async_set_server_hostname_readback_mismatch_raises(coordinator) -
     assert coordinator.server_hostname is None
 
 
-@pytest.mark.parametrize("hw_version", ["Gen 2", None])
-async def test_async_set_server_hostname_gen1_only(coordinator, hw_version) -> None:
-    """The hostname write has only been confirmed on Gen 1, so anything
-    else is refused before a packet is sent."""
-    coordinator.hw_version = hw_version
+async def test_async_set_server_hostname_needs_known_generation(coordinator) -> None:
+    """With the generation unknown the write is refused before a packet
+    is sent."""
+    coordinator.hw_version = None
 
     with pytest.raises(HomeAssistantError) as exc_info:
         await coordinator.async_set_server_hostname("dashboard.powershades.com")
 
-    assert exc_info.value.translation_key == "server_hostname_gen1_only"
+    assert exc_info.value.translation_key == "server_hostname_generation_unknown"
     assert exc_info.value.translation_placeholders == {
         "ip_address": coordinator.ip_address,
-        "hw_version": hw_version or "unknown",
+        "hw_version": "unknown",
     }
     coordinator.connection.async_request.assert_not_called()

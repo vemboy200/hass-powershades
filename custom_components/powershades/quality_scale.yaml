@@ -84,7 +84,7 @@ rules:
     refresh, services, admin-gated Gen 1 motor
     speed set, the tight-poll wait-for-stop loop and its timeout, Cloud Update
     Check/Trigger, Set Server Hostname's write-then-confirm-by-readback pattern,
-    and that it's Gen 1 only), protocol parsing/building,
+    and that it refuses an unknown generation), protocol parsing/building,
     and the cover (including the Gen 1 speed presets and the end-to-end
     reset-after-move wiring), button (including Check for Updates), sensor
     (including the Gen 2-only desired RPM sensor's conditional creation),
@@ -202,17 +202,16 @@ rules:
     user needs to act on; a non-fixable warning repair issue is created (and
     cleared on unload) if the device identifies as an RF Gateway rather than a
     PoE Shade instead, since this integration is only built and tested against
-    PoE shades and that's a persistent fact worth surfacing. A critical
+    PoE shades and that's a persistent fact worth surfacing. A fixable critical
     repair issue is also created (and cleared on unload) if the device's Server
     Hostname setting isn't PowerShades' own domain - checked at every setup via
     Get Serial Number's server_hostname field, independent of whether Check for
-    Updates has ever been used. On Gen 1, repairs.py provides a one-click Fix
+    Updates has ever been used. repairs.py provides a one-click Fix
     flow that resets it back to the trusted domain via
     coordinator.async_set_server_hostname (the same method the
     powershades.set_server_hostname service uses for setting it to any other
     value), re-reading the device to confirm the write actually took before
-    the issue is considered resolved. The write is only tested on Gen 1, so on
-    Gen 2 the issue isn't fixable and explains how to fix it with Config.NET.
+    the issue is considered resolved.
   stale-devices: exempt
   comment: |
     single device per config entry, nothing to go stale independently

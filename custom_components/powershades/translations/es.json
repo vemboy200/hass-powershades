@@ -60,10 +60,6 @@
                     "not_loaded": "{name} no está cargada en este momento, así que no se puede cambiar su nombre de servidor. Cuando la persiana vuelva a estar disponible, inténtalo de nuevo."
                 }
             }
-        },
-        "untrusted_server_hostname_manual": {
-            "title": "{name} no está configurado para comunicarse con los servidores de PowerShades",
-            "description": "El ajuste Server Hostname de tu persiana es actualmente \"{hostname}\", no \"{expected}\". Este ajuste controla a dónde se conectan los comandos de la persiana hacia la nube, incluida la búsqueda de actualizaciones y el control remoto (fuera de casa) de la aplicación oficial de PowerShades, y cualquier persona en tu red puede cambiarlo, ya que el protocolo de PowerShades no tiene autenticación para esto.\n\nCambiarlo desde Home Assistant solo se ha probado en persianas Gen 1, así que no se ofrece para esta. Para restablecerlo a \"{expected}\", usa PowerShades Config.NET."
         }
     },
     "exceptions": {
@@ -106,8 +102,8 @@
         "server_hostname_not_confirmed": {
             "message": "La persiana en {ip_address} no confirmó su nuevo nombre de servidor."
         },
-        "server_hostname_gen1_only": {
-            "message": "Ajustar el nombre de host del servidor solo es compatible con dispositivos Gen 1 - {ip_address} informa {hw_version}."
+        "server_hostname_generation_unknown": {
+            "message": "Ajustar el nombre de host del servidor requiere conocer la generación de la persiana - {ip_address} informa {hw_version}."
         }
     },
     "selector": {

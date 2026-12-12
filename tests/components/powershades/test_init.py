@@ -370,12 +370,10 @@ async def test_setup_entry_warns_on_untrusted_server_hostname(
             "untrusted_server_hostname",
             "dashboard.powershades.com",
         ),
-        # The write is only confirmed on Gen 1, so Gen 2 gets the
-        # explain-only issue instead of the Fix button.
         (
             2,
             "evil.example.com",
-            "untrusted_server_hostname_manual",
+            "untrusted_server_hostname",
             "cloudserver.powershades.com",
         ),
         # Get Device ID didn't answer, so there's no right value to offer.
@@ -432,7 +430,7 @@ async def test_server_hostname_issue_per_generation(
         return
     assert issue is not None
     assert issue.translation_key == translation_key
-    assert issue.is_fixable is (translation_key == "untrusted_server_hostname")
+    assert issue.is_fixable
     assert issue.translation_placeholders["expected"] == expected
 
 
