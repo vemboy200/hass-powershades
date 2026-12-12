@@ -51,6 +51,9 @@ class PowerShadesFirmwareUpdate(PowerShadesEntity, UpdateEntity):
 
     _attr_translation_key = "firmware"
     _attr_device_class = UpdateDeviceClass.FIRMWARE
+    # Opt-in, like the Check for Updates button: the check has never
+    # answered on a real shade, so latest_version would sit at unknown.
+    _attr_entity_registry_enabled_default = False
     # PROGRESS is required for HA core to actually use the in_progress
     # property below instead of an internal flag this integration never
     # sets - see UpdateEntity.in_progress's own docstring.
