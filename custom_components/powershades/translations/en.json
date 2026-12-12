@@ -60,10 +60,6 @@
                     "not_loaded": "{name} isn't loaded right now, so its Server Hostname can't be changed. Once the shade is back, try again."
                 }
             }
-        },
-        "untrusted_server_hostname_manual": {
-            "title": "{name} is not configured to talk to PowerShades' own servers",
-            "description": "Your shade's Server Hostname setting is currently \"{hostname}\", not \"{expected}\". This setting controls where the shade's own cloud-facing commands connect - including Check for Updates and the official PowerShades app's remote (away-from-home) control - and it can be changed by anyone on your network, since PowerShades' protocol has no authentication for this.\n\nChanging it from Home Assistant has only been tested on Gen 1 shades, so it isn't offered for this one. To reset it to \"{expected}\", use PowerShades Config.NET."
         }
     },
     "exceptions": {
@@ -106,8 +102,8 @@
         "server_hostname_not_confirmed": {
             "message": "Shade at {ip_address} did not confirm its new server hostname."
         },
-        "server_hostname_gen1_only": {
-            "message": "Setting the server hostname is only supported on Gen 1 devices - {ip_address} reports {hw_version}."
+        "server_hostname_generation_unknown": {
+            "message": "Setting the server hostname needs a known shade generation - {ip_address} reports {hw_version}."
         }
     },
     "selector": {

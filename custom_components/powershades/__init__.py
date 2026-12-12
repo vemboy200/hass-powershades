@@ -198,12 +198,11 @@ def _async_check_server_hostname(
     independent of whether Check for Updates has ever been pressed, so a
     redirected device is surfaced proactively rather than only being
     discovered the next time someone tries to use the firmware update
-    feature. On Gen 1 it's fixable via repairs.py's one-click reset to
-    the factory value (or the powershades.set_server_hostname service
-    directly) - both call coordinator.async_set_server_hostname, which
-    re-reads the device to confirm the write actually took before this
-    issue is considered resolved. The write hasn't been tested on Gen 2,
-    so there the issue only explains how to fix it with Config.NET.
+    feature. Fixable via repairs.py's one-click reset to the factory
+    value for the shade's generation (or the powershades.set_server_hostname
+    service directly) - both call coordinator.async_set_server_hostname,
+    which re-reads the device to confirm the write actually took before
+    this issue is considered resolved.
     """
     hostname = coordinator.server_hostname
     if not hostname or hostname in TRUSTED_SERVER_HOSTNAMES.values():
@@ -217,18 +216,13 @@ def _async_check_server_hostname(
         # the right value to reset to) is unknown. The next setup checks
         # again.
         return
-    fixable = coordinator.hw_version == "Gen 1"
     ir.async_create_issue(
         hass,
         DOMAIN,
         issue_id,
-        is_fixable=fixable,
+        is_fixable=True,
         severity=ir.IssueSeverity.CRITICAL,
-        translation_key=(
-            "untrusted_server_hostname"
-            if fixable
-            else "untrusted_server_hostname_manual"
-        ),
+        translation_key="untrusted_server_hostname",
         translation_placeholders={
             "name": entry.title,
             "hostname": hostname,
@@ -265,6 +259,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: PowerShadesConfigEntry) 
     if coordinator.hw_version == "Gen 1":
         await coordinator.async_fetch_motor_speed()
     _async_remove_cloud_switch(hass, entry, coordinator)
+    _async_remove_non_gen1_speed_number(hass, entry, coordinator)
     _async_check_rf_gateway(hass, entry, coordinator)
     _async_check_server_hostname(hass, entry, coordinator)
 
@@ -289,6 +284,31 @@ def _async_remove_cloud_switch(
             continue
         entity_id = ent_reg.async_get_entity_id(
             Platform.SWITCH, DOMAIN, f"{DOMAIN}_{owner}_allow_cloud_connection"
+        )
+        if entity_id is not None:
+            ent_reg.async_remove(entity_id)
+
+
+def _async_remove_non_gen1_speed_number(
+    hass: HomeAssistant,
+    entry: PowerShadesConfigEntry,
+    coordinator: PowerShadesCoordinator,
+) -> None:
+    """Remove the Speed number left behind on shades known not to be Gen 1.
+
+    Before v1.1.8 it was created on every shade, but on anything other
+    than Gen 1 it could only show unknown and fail when set. Skipped
+    while the generation is unknown, so a Gen 1 shade whose Get Device ID
+    didn't answer this setup keeps its entity.
+    """
+    if coordinator.hw_version in (None, "Gen 1"):
+        return
+    ent_reg = er.async_get(hass)
+    for owner in (coordinator.serial_number, entry.entry_id):
+        if not owner:
+            continue
+        entity_id = ent_reg.async_get_entity_id(
+            Platform.NUMBER, DOMAIN, f"{DOMAIN}_{owner}_motor_speed"
         )
         if entity_id is not None:
             ent_reg.async_remove(entity_id)

@@ -60,10 +60,6 @@
                     "not_loaded": "{name} n'est pas chargé pour le moment, donc son nom de serveur ne peut pas être modifié. Réessayez une fois le store de nouveau disponible."
                 }
             }
-        },
-        "untrusted_server_hostname_manual": {
-            "title": "{name} n'est pas configuré pour communiquer avec les serveurs de PowerShades",
-            "description": "Le paramètre Server Hostname de votre store est actuellement \"{hostname}\", et non \"{expected}\". Ce paramètre contrôle où se connectent les commandes du store vers le cloud, y compris la recherche de mises à jour et le contrôle à distance (hors de la maison) de l'application officielle PowerShades, et n'importe qui sur votre réseau peut le modifier, car le protocole de PowerShades n'a aucune authentification pour cela.\n\nLe modifier depuis Home Assistant n'a été testé que sur des stores Gen 1, il n'est donc pas proposé pour celui-ci. Pour le rétablir à \"{expected}\", utilisez PowerShades Config.NET."
         }
     },
     "exceptions": {
@@ -106,8 +102,8 @@
         "server_hostname_not_confirmed": {
             "message": "Le store à {ip_address} n'a pas confirmé son nouveau nom de serveur."
         },
-        "server_hostname_gen1_only": {
-            "message": "Le réglage du nom d'hôte du serveur n'est pris en charge que sur les appareils Gen 1 - {ip_address} indique {hw_version}."
+        "server_hostname_generation_unknown": {
+            "message": "Le réglage du nom d'hôte du serveur nécessite une génération de store connue - {ip_address} indique {hw_version}."
         }
     },
     "selector": {
