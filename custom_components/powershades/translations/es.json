@@ -50,7 +50,7 @@
                 "step": {
                     "confirm": {
                         "title": "Restablecer nombre de servidor",
-                        "description": "El ajuste de nombre de servidor (Server Hostname) de tu persiana es actualmente \"{hostname}\", no \"{expected}\". Este ajuste controla con qué servidor se conectan los comandos de la persiana relacionados con la nube - incluyendo Buscar actualizaciones, la entidad de actualización de Firmware y el control remoto (fuera de casa) de la app oficial de PowerShades - y cualquiera en tu red puede cambiarlo, ya que el protocolo de PowerShades no tiene autenticación para esto.\n\nUn nombre de servidor no confiable aquí significa que los comandos de control remoto de esta persiana podrían estar yendo a un servidor que no es el de PowerShades, no solo información de firmware/versión.\n\nLa acción de instalar de la entidad Firmware está bloqueada mientras este valor no sea de confianza. Buscar actualizaciones sigue funcionando, pero su resultado de \"última versión\" no debe considerarse fiable hasta corregir esto.\n\nSelecciona Enviar para restablecerlo al dominio propio de PowerShades, \"{expected}\", o usa el servicio powershades.set_server_hostname directamente si prefieres establecer otro valor."
+                        "description": "El ajuste de nombre de servidor (Server Hostname) de tu persiana es actualmente \"{hostname}\", no \"{expected}\". Este ajuste controla con qué servidor se conectan los comandos de la persiana relacionados con la nube - incluyendo Buscar actualizaciones, la entidad de actualización de Firmware y el control remoto (fuera de casa) de la app oficial de PowerShades - y cualquiera en tu red puede cambiarlo, ya que el protocolo de PowerShades no tiene autenticación para esto.\n\nUn nombre de servidor no confiable aquí significa que los comandos de control remoto de esta persiana podrían estar yendo a un servidor que no es el de PowerShades, no solo información de firmware/versión.\n\nSelecciona Enviar para restablecerlo al dominio propio de PowerShades, \"{expected}\", o usa el servicio powershades.set_server_hostname directamente si prefieres establecer otro valor."
                     }
                 },
                 "error": {
@@ -60,6 +60,10 @@
                     "not_loaded": "{name} no está cargada en este momento, así que no se puede cambiar su nombre de servidor. Cuando la persiana vuelva a estar disponible, inténtalo de nuevo."
                 }
             }
+        },
+        "untrusted_server_hostname_manual": {
+            "title": "{name} no está configurado para comunicarse con los servidores de PowerShades",
+            "description": "El ajuste Server Hostname de tu persiana es actualmente \"{hostname}\", no \"{expected}\". Este ajuste controla a dónde se conectan los comandos de la persiana hacia la nube, incluida la búsqueda de actualizaciones y el control remoto (fuera de casa) de la aplicación oficial de PowerShades, y cualquier persona en tu red puede cambiarlo, ya que el protocolo de PowerShades no tiene autenticación para esto.\n\nCambiarlo desde Home Assistant solo se ha probado en persianas Gen 1, así que no se ofrece para esta. Para restablecerlo a \"{expected}\", usa PowerShades Config.NET."
         }
     },
     "exceptions": {
@@ -96,14 +100,14 @@
         "update_check_not_confirmed": {
             "message": "La persiana en {ip_address} no respondió a la comprobación de actualizaciones. Algunas persianas nunca responden con su firmware actual, aunque por lo demás funcionen con normalidad."
         },
-        "untrusted_server_hostname_blocked": {
-            "message": "Instalación rechazada: la persiana en {ip_address} está configurada para hablar con \"{hostname}\", no con los servidores de PowerShades. Consulta el problema de reparación para más detalles."
-        },
         "invalid_server_hostname": {
             "message": "El nombre de servidor debe tener entre 1 y 120 caracteres ASCII."
         },
         "server_hostname_not_confirmed": {
             "message": "La persiana en {ip_address} no confirmó su nuevo nombre de servidor."
+        },
+        "server_hostname_gen1_only": {
+            "message": "Ajustar el nombre de host del servidor solo es compatible con dispositivos Gen 1 - {ip_address} informa {hw_version}."
         }
     },
     "selector": {

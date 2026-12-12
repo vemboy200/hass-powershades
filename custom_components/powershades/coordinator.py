@@ -20,7 +20,6 @@ from homeassistant.helpers.update_coordinator import (
 from pyowershades import (
     ADMIN_ACCESS_PAYLOAD,
     CLOUD_UPDATE_CHECK_PAYLOAD,
-    CLOUD_UPDATE_INSTALL_PAYLOAD,
     GET_SHADE_NAME_PAYLOAD,
     LIMIT_LOWER,
     LIMIT_UPPER,
@@ -607,72 +606,29 @@ class PowerShadesCoordinator(DataUpdateCoordinator[PowerShadesData]):
             return None
         return TRUSTED_SERVER_HOSTNAMES.get(self.hw_version)
 
-    async def async_install_update(self) -> None:
-        """Trigger the device to install the latest firmware from its
-        own cloud dashboard (op 0x44, flag 2).
-
-        Re-reads server_hostname fresh (via Get Serial Number) right
-        before checking it, rather than trusting whatever was cached at
-        setup - that setting (op 0x0B, unauthenticated) controls where
-        this op actually connects, and it could have been changed at any
-        point after setup finished. A timeout on that fresh read falls
-        back to the last known value instead of blocking on an unrelated
-        connectivity hiccup. Refuses outright if the result isn't
-        PowerShades' own domain: this is a hard block, not a warning that
-        can be clicked through - the repair issue
-        _async_check_server_hostname raises at setup is the proactive
-        half of this, this is the point-of-use backstop. Use the
-        powershades.set_server_hostname service (see async_set_server_hostname
-        below) to correct it. A None server_hostname (never configured,
-        or every read so far has failed) doesn't block - that's the
-        vendor's own default, not evidence of tampering.
-
-        The vendor app's own trigger button doesn't wait for or read a
-        reply at all - but every other command in this integration is
-        acknowledged the same way (_async_command), so this still awaits
-        that ack rather than assuming success blind. If this op turns
-        out not to send one on real hardware, that will surface as a
-        clear failure here rather than as a silent no-op.
-        """
-        try:
-            serial_reply = await self.connection.async_request(OP_GET_SERIAL)
-        except PowerShadesTimeoutError:
-            serial_reply = None
-        parsed = parse_serial_reply(serial_reply) if serial_reply else None
-        if parsed is not None:
-            self.server_hostname = parsed["server_hostname"]
-        if (
-            self.server_hostname
-            and self.server_hostname not in TRUSTED_SERVER_HOSTNAMES.values()
-        ):
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="untrusted_server_hostname_blocked",
-                translation_placeholders={
-                    "ip_address": self.ip_address,
-                    "hostname": self.server_hostname,
-                },
-            )
-        await self._async_command(OP_CLOUD_UPDATE, CLOUD_UPDATE_INSTALL_PAYLOAD)
-        _LOGGER.info("Triggered firmware install for %s", self.ip_address)
-
     async def async_set_server_hostname(self, hostname: str) -> None:
         """Set the device's Server Hostname (op 0x0B) and confirm by
         reading it back.
 
         This is the only way to correct the untrusted-server-hostname
-        repair issue from inside HA - most usefully by setting it back
-        to expected_server_hostname, though this also works as a general
-        "set it to whatever" service matching what the setting itself
-        actually is. The vendor app's own handler doesn't read a reply
-        for this command (same fire-and-forget pattern as Cloud Update's
-        trigger) - this still awaits the normal generic ack via
-        _async_command like every other write in this integration, then
-        re-reads Get Serial Number to confirm the device actually stored
-        the new value, rather than trusting the ack alone. This write
-        (and whether a reply comes back at all) is unverified against
-        real hardware - see pyowershades' docs/PROTOCOL.md.
+        repair issue from inside HA. It awaits the normal generic ack via
+        _async_command, then re-reads Get Serial Number to confirm the
+        device actually stored the new value, rather than trusting the
+        ack alone.
+
+        Gen 1 only: the write and its readback were confirmed on a Gen 1
+        shade (firmware 109), but no Gen 2 shade has been tested, so this
+        refuses on anything other than a confirmed Gen 1 device.
         """
+        if self.hw_version != "Gen 1":
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="server_hostname_gen1_only",
+                translation_placeholders={
+                    "ip_address": self.ip_address,
+                    "hw_version": self.hw_version or "unknown",
+                },
+            )
         await self._async_command(
             OP_SET_SERVER_HOSTNAME, build_set_server_hostname_payload(hostname)
         )

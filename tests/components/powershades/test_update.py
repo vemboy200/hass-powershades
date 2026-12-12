@@ -2,9 +2,10 @@
 
 from unittest.mock import AsyncMock
 
+from homeassistant.components.update import UpdateEntityFeature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from pyowershades import CLOUD_UPDATE_INSTALL_PAYLOAD, OP_CLOUD_UPDATE
+from pyowershades import OP_CLOUD_UPDATE
 
 from custom_components.powershades import coordinator as coordinator_module
 
@@ -116,23 +117,7 @@ async def test_in_progress_reflects_tcp_firmware_update_error_code(
     assert hass.states.get(ENTITY_ID).attributes["in_progress"] is False
 
 
-async def test_install_triggers_coordinator(hass: HomeAssistant, config_entry) -> None:
-    """Calling update.install triggers the device's own cloud install."""
-    coordinator = config_entry.runtime_data
-    # Core's own update.install service refuses to run unless it thinks
-    # an update is actually available.
-    coordinator.firmware_version = "100"
-    coordinator.latest_firmware_version = "200"
-    coordinator.async_update_listeners()
-    await hass.async_block_till_done()
-
-    await hass.services.async_call(
-        "update",
-        "install",
-        {"entity_id": ENTITY_ID},
-        blocking=True,
-    )
-
-    coordinator.connection.async_request.assert_any_call(
-        OP_CLOUD_UPDATE, CLOUD_UPDATE_INSTALL_PAYLOAD
-    )
+async def test_no_install_feature(hass: HomeAssistant, config_entry) -> None:
+    """Install was removed until it's confirmed on real hardware."""
+    features = hass.states.get(ENTITY_ID).attributes["supported_features"]
+    assert not features & UpdateEntityFeature.INSTALL

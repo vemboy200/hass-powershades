@@ -3,8 +3,9 @@
 from unittest.mock import AsyncMock
 
 import pytest
-from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.auth.models import User
+from homeassistant.core import Context, HomeAssistant
+from homeassistant.exceptions import ServiceValidationError, Unauthorized
 from homeassistant.helpers import issue_registry as ir
 from pyowershades import (
     OP_GET_SERIAL,
@@ -103,3 +104,22 @@ async def test_set_server_hostname_clears_untrusted_repair_issue(
     )
 
     assert issue_registry.async_get_issue(DOMAIN, issue_id) is None
+
+
+async def test_set_server_hostname_requires_admin(
+    hass: HomeAssistant, config_entry, hass_read_only_user: User
+) -> None:
+    """A non-admin user can't redirect a shade's cloud connection."""
+    coordinator = config_entry.runtime_data
+    coordinator.connection.async_request = AsyncMock()
+
+    with pytest.raises(Unauthorized):
+        await hass.services.async_call(
+            DOMAIN,
+            "set_server_hostname",
+            {"entity_id": ENTITY_ID, "hostname": "dashboard.powershades.com"},
+            blocking=True,
+            context=Context(user_id=hass_read_only_user.id),
+        )
+
+    coordinator.connection.async_request.assert_not_called()
