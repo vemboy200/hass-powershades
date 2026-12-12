@@ -259,6 +259,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: PowerShadesConfigEntry) 
     if coordinator.hw_version == "Gen 1":
         await coordinator.async_fetch_motor_speed()
     _async_remove_cloud_switch(hass, entry, coordinator)
+    _async_remove_non_gen1_speed_number(hass, entry, coordinator)
     _async_check_rf_gateway(hass, entry, coordinator)
     _async_check_server_hostname(hass, entry, coordinator)
 
@@ -283,6 +284,31 @@ def _async_remove_cloud_switch(
             continue
         entity_id = ent_reg.async_get_entity_id(
             Platform.SWITCH, DOMAIN, f"{DOMAIN}_{owner}_allow_cloud_connection"
+        )
+        if entity_id is not None:
+            ent_reg.async_remove(entity_id)
+
+
+def _async_remove_non_gen1_speed_number(
+    hass: HomeAssistant,
+    entry: PowerShadesConfigEntry,
+    coordinator: PowerShadesCoordinator,
+) -> None:
+    """Remove the Speed number left behind on shades known not to be Gen 1.
+
+    Before v1.1.8 it was created on every shade, but on anything other
+    than Gen 1 it could only show unknown and fail when set. Skipped
+    while the generation is unknown, so a Gen 1 shade whose Get Device ID
+    didn't answer this setup keeps its entity.
+    """
+    if coordinator.hw_version in (None, "Gen 1"):
+        return
+    ent_reg = er.async_get(hass)
+    for owner in (coordinator.serial_number, entry.entry_id):
+        if not owner:
+            continue
+        entity_id = ent_reg.async_get_entity_id(
+            Platform.NUMBER, DOMAIN, f"{DOMAIN}_{owner}_motor_speed"
         )
         if entity_id is not None:
             ent_reg.async_remove(entity_id)

@@ -25,12 +25,18 @@ async def async_setup_entry(
 ) -> None:
     """Set up PowerShades numbers from a config entry."""
     coordinator = entry.runtime_data
-    entities: list[NumberEntity] = [PowerShadesMotorSpeedNumber(coordinator)]
-    # Same Gen 1-only restriction as the cover's speed presets and the
-    # Reset Speed After Move switch - nothing to reset to on Gen 2.
-    if coordinator.hw_version == "Gen 1":
-        entities.append(PowerShadesResetSpeedToNumber(coordinator))
-    async_add_entities(entities)
+    # Gen 1 only, like the cover's speed presets and the Reset Speed After
+    # Move switch: setup only reads the motor speed on Gen 1, and setting
+    # it refuses anything else, so on Gen 2 the Speed number could only
+    # ever show unknown and fail when set.
+    if coordinator.hw_version != "Gen 1":
+        return
+    async_add_entities(
+        [
+            PowerShadesMotorSpeedNumber(coordinator),
+            PowerShadesResetSpeedToNumber(coordinator),
+        ]
+    )
 
 
 class PowerShadesMotorSpeedNumber(PowerShadesEntity, NumberEntity):

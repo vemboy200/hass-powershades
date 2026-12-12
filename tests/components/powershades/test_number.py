@@ -216,3 +216,27 @@ async def test_reset_speed_to_survives_restart(hass: HomeAssistant) -> None:
 
     assert hass.states.get(RESET_SPEED_TO_ENTITY_ID).state == "45"
     assert entry.runtime_data.reset_speed_to_percent == 45
+
+
+async def test_motor_speed_not_created_on_gen2(hass: HomeAssistant) -> None:
+    """Gen 2 never gets the Speed number: setup doesn't read the speed
+    there and setting it is refused, so it could only show unknown."""
+    await _setup_entry_with_model_version(hass, model_version=2)
+
+    assert er.async_get(hass).async_get(MOTOR_SPEED_ENTITY_ID) is None
+
+
+async def test_stale_motor_speed_removed_on_gen2(hass: HomeAssistant) -> None:
+    """A Speed number left over from before v1.1.8 is removed from the
+    registry once the shade is known to be Gen 2."""
+    registry = er.async_get(hass)
+    stale = registry.async_get_or_create(
+        "number",
+        DOMAIN,
+        f"{DOMAIN}_{TEST_SERIAL}_motor_speed",
+        suggested_object_id="powershade_bedroom_shade_speed",
+    )
+
+    await _setup_entry_with_model_version(hass, model_version=2)
+
+    assert registry.async_get(stale.entity_id) is None
