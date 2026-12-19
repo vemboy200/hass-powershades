@@ -97,7 +97,7 @@
             "message": "Shade at {ip_address} did not respond to the update check. Some shades never answer it on their current firmware, even though they're otherwise working normally."
         },
         "invalid_server_hostname": {
-            "message": "Server hostname must be 1-120 ASCII characters."
+            "message": "Server hostname must be 1-120 characters of letters, digits, dots, hyphens or underscores, with no \"https://\", slash, port or spaces."
         },
         "server_hostname_not_confirmed": {
             "message": "Shade at {ip_address} did not confirm its new server hostname."

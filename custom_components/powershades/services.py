@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 
 import probatio
 from homeassistant.config_entries import ConfigEntryState
@@ -15,6 +16,11 @@ from homeassistant.helpers.service import async_register_admin_service
 
 from .const import DOMAIN
 from .coordinator import PowerShadesConfigEntry, PowerShadesCoordinator
+
+# Letters, digits, dots, hyphens and underscores: what a DNS hostname (or an
+# IPv4 address) is made of. Rejects a pasted URL, a trailing slash, a port
+# or spaces, which the shade would otherwise store and then fail to resolve.
+_HOSTNAME_RE = re.compile(r"[A-Za-z0-9._-]+")
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -71,7 +77,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
     async def set_server_hostname(call: ServiceCall) -> None:
         hostname = call.data["hostname"].strip()
-        if not hostname or len(hostname) > 120 or not hostname.isascii():
+        if len(hostname) > 120 or not _HOSTNAME_RE.fullmatch(hostname):
             raise ServiceValidationError(
                 translation_domain=DOMAIN,
                 translation_key="invalid_server_hostname",
