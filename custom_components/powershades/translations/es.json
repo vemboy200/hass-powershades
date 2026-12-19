@@ -97,7 +97,7 @@
             "message": "La persiana en {ip_address} no respondió a la comprobación de actualizaciones. Algunas persianas nunca responden con su firmware actual, aunque por lo demás funcionen con normalidad."
         },
         "invalid_server_hostname": {
-            "message": "El nombre de servidor debe tener entre 1 y 120 caracteres ASCII."
+            "message": "El nombre de servidor debe tener entre 1 y 120 caracteres entre letras, dígitos, puntos, guiones o guiones bajos, sin \"https://\", barra, puerto ni espacios."
         },
         "server_hostname_not_confirmed": {
             "message": "La persiana en {ip_address} no confirmó su nuevo nombre de servidor."

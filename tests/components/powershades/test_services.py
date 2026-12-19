@@ -51,13 +51,23 @@ async def test_set_server_hostname_calls_coordinator(
 
 @pytest.mark.parametrize(
     "hostname",
-    ["", "   ", "a" * 121, "not-ascii-é"],
+    [
+        "",
+        "   ",
+        "a" * 121,
+        "not-ascii-é",
+        "cloudserver.powershades.com/",
+        "https://cloudserver.powershades.com",
+        "cloudserver.powershades.com:443",
+        "cloudserver powershades.com",
+    ],
 )
 async def test_set_server_hostname_rejects_invalid_input(
     hass: HomeAssistant, config_entry, hostname: str
 ) -> None:
-    """Empty, over-length, or non-ASCII hostnames are rejected before
-    anything is sent to the device."""
+    """Empty, over-length, non-ASCII, or non-hostname values (a URL, a
+    trailing slash, a port, spaces) are rejected before anything is sent
+    to the device."""
     coordinator = config_entry.runtime_data
     coordinator.connection.async_request.reset_mock()
 
