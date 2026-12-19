@@ -146,13 +146,13 @@ These are the writes that change a shade's stored settings or its cloud connecti
 |---|---|---|
 | Motor speed (Speed number, cover `speed` presets, Reset Speed After Move) | Gen 1 PoE shade, firmware 109 | An automation sets the shade to 40% and back to 100% after the move every night (checked Dec 2-11, 2026). Each write is read back and matched. A read-only dump of the shade's motor config afterwards matched an untouched shade's in every field except speed, so the rest of the config is left alone. Gen 1 only. |
 | Server hostname (`powershades.set_server_hostname`, repair Fix button) | Gen 1 PoE shade, firmware 109 | Set three times on Nov 27, 2026: to a `.local` name, to a LAN IP, then back to `dashboard.powershades.com`. Each new value was read back from the shade. The shade kept its open cloud connection and used the new hostname on its next connect (looked up in DNS: the `.local` name and the IP both failed to connect, the PowerShades hostname worked). Admin-only. |
-| Server hostname, Gen 2 | Gen 2 PoE shades (POE2 motors), firmware 231(B) | Tested by accident in [#17](https://github.com/vemboy200/hass-powershades/issues/17): the Fix button wrote Gen 1's hostname, the shades stored it, and they lost their cloud connection because it was the wrong value for Gen 2. Since v1.1.2 the Fix button writes Gen 2's own hostname instead. |
+| Server hostname, Gen 2 (`powershades.set_server_hostname`, repair Fix button) | Gen 2 PoE shades (POE2 motors), firmware 231(B) | First hit by accident in [#17](https://github.com/vemboy200/hass-powershades/issues/17): the Fix button in v1.1.1 wrote Gen 1's hostname, the shades stored it and lost their cloud connection, and the owner got them back with a factory reset. Tested on purpose on Dec 19, 2026: writing `cloudserver.powershades.com/` (with a stray slash) through the action gave no error, cut the shade off from the official PowerShades app and raised the repair. Writing `cloudserver.powershades.com` through the action brought the app back and cleared the repair. Writing the wrong value again and pressing the repair's Fix button also cleared it. Home Assistant control kept working the whole time. Admin-only. |
 | Firmware install | Not tested | Removed in v1.1.8. The update check has never answered on a real shade, so there has never been an update to install. |
 
-Gen 2 has one report so far, [#17](https://github.com/vemboy200/hass-powershades/issues/17): POE2 motors on firmware 231(B), in October 2026.
+Gen 2 has one report so far, [#17](https://github.com/vemboy200/hass-powershades/issues/17): POE2 motors on firmware 231(B), from October to December 2026.
 
 - **Setup:** on v1.1.0, adding those shades stopped them from moving from any control, even Config.NET and the shade's web page, until a factory reset. The main suspect is the motor speed read at setup, which only goes to Gen 1 since v1.1.1.
-- **Hostname:** see the table above. The write itself works on Gen 2. Nobody has reported back since, so whether writing the right Gen 2 hostname brings the cloud connection back hasn't been confirmed.
+- **Hostname:** see the table above. Confirmed on Gen 2: the shade stores the new value, a wrong one cuts off the official app and raises the repair, and writing Gen 2's own hostname brings the app back.
 
 Motor speed stays Gen 1 only.
 
