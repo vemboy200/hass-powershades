@@ -28,7 +28,7 @@ rules:
     network dependency declared; no other external requirements besides pyowershades
   docs-actions: done
   comment: |
-    services.yaml documents all actions (set_shade_name, set_server_hostname)
+    services.yaml documents all actions (set_shade_name, sync_shade_names, set_server_hostname)
     with descriptions and fields
   docs-high-level-description: done
   docs-installation-instructions: done

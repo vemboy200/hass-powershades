@@ -81,6 +81,9 @@
         "rename_empty_name": {
             "message": "Le store à {ip_address} a renvoyé un nom vide."
         },
+        "sync_names_failed": {
+            "message": "Impossible de renommer : {shades}. Vérifiez que chaque store est en ligne et que son nom comporte entre 1 et 50 caractères ASCII. Le journal indique la raison pour chacun."
+        },
         "update_timeout": {
             "message": "Le store à {ip_address} n'a pas répondu : {error}"
         },

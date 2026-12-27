@@ -19,7 +19,7 @@ PoE Powershades do not come with a remote, so controlling them without a smart d
 - **Binary Sensor Platform**: Motor Awake and Charging diagnostic sensors (both disabled by default)
 - **Number Platform**: A settable Speed (40-100%, enabled by default, Gen 1 only), for the shade's motor speed, and a Reset Speed To number (40-100%, enabled by default, Gen 1 only) controlling what the speed-carrying cover moves reset back to
 - **Switch Platform**: Reset Speed After Move (enabled by default, Gen 1 only), controlling whether the cover's Slow/Medium/Fast speed presets are automatically reset back afterward instead of sticking
-- **Services**: `powershades.set_shade_name`, for renaming a shade
+- **Services**: `powershades.set_shade_name`, for renaming a shade, and `powershades.sync_shade_names`, for copying your Home Assistant names onto the shades
 - **UDP Communication**: Direct UDP communication with PowerShades controllers
 - **Config Flow**: Easy setup through Home Assistant's UI, with automatic and DHCP discovery
 - **Local Control**: No cloud dependencies for normal operation - the one exception is Check for Updates/the Firmware update entity, which ask the shade itself to reach out to PowerShades' own cloud dashboard on your behalf
@@ -158,7 +158,9 @@ Motor speed stays Gen 1 only.
 
 ### Services
 
-Besides the standard cover services, the integration provides `powershades.set_shade_name` (renames the shade on the device itself; the Home Assistant device name follows) and `powershades.set_server_hostname` (sets the DNS hostname the shade resolves for its own outbound connections - see Server hostname safety check above; the Fix button on the repair issue calls this with PowerShades' own domain for you, but the service accepts any value if you have a specific reason to set something else). `set_server_hostname` is admin-only. The shade's firmware always looks the hostname up in DNS: an IP address or a `.local` name doesn't work (both tested on Gen 1). Toggling, jogging, stepping, and limit calibration are buttons instead (see Button Controls above) — as of v1.0.0 they're no longer also exposed as services, since a button already covers the exact same no-parameters action.
+Besides the standard cover services, the integration provides `powershades.set_shade_name` (renames the shade on the device itself; the Home Assistant device name follows), `powershades.sync_shade_names` (see below) and `powershades.set_server_hostname` (sets the DNS hostname the shade resolves for its own outbound connections - see Server hostname safety check above; the Fix button on the repair issue calls this with PowerShades' own domain for you, but the service accepts any value if you have a specific reason to set something else). `set_server_hostname` is admin-only. The shade's firmware always looks the hostname up in DNS: an IP address or a `.local` name doesn't work (both tested on Gen 1). Toggling, jogging, stepping, and limit calibration are buttons instead (see Button Controls above) — as of v1.0.0 they're no longer also exposed as services, since a button already covers the exact same no-parameters action.
+
+`powershades.sync_shade_names` copies the name you gave each shade's device in Home Assistant onto the shade itself, so other apps that read the name from the shade see it too. Pick the shades, or leave the field empty for all of them. It goes one shade at a time and doesn't move them. Shades you never renamed in Home Assistant and shades that already have the right name are left alone. A shade stores 1-50 ASCII characters: curly quotes are straightened for you, but a name that's too long or has accents or emoji is reported instead of changed. If some shades fail, the rest are still renamed and the error lists the ones that weren't.
 
 
 ### Known Limitations
