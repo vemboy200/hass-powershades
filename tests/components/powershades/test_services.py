@@ -200,7 +200,7 @@ async def second_entry(hass: HomeAssistant, config_entry) -> MockConfigEntry:
     ("ha_name", "expected"),
     [
         ("Kitchen Left", "Kitchen Left"),
-        (" Sam\u2019s \u201croom\u201d ", 'Vem\'s "room"'),
+        (" Sam\u2019s \u201croom\u201d ", 'Sam\'s "room"'),
     ],
 )
 async def test_sync_shade_names_renames(
