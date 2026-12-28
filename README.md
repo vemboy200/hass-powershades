@@ -1,4 +1,9 @@
 # PowerShades Home Assistant Integration
+
+<!-- ha-marketplace:exclude-start -->
+[![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=vemboy200&repository=hass-powershades&category=integration)
+<!-- ha-marketplace:exclude-end -->
+
 The Home Assistant Powershades integration allows to control your [Powershades](https://powershades.com) shades. This integration is tested with PoE Powershades controllers. The underlying protocol also recognizes an RF hub, but its behavior with Home Assistant hasn't been verified, since the maintainer doesn't have access to that hardware.
 
 If you have RF shades it is recommended you buy a [Bond Bridge](https://bondhome.io/) and connect your RF shades using that, then connect it to Home Assistant using the [built in integration](https://www.home-assistant.io/integrations/bond/). If you already have Powershade's RF Hub, please open an issue and report what the results are trying to connect the hub to Home Assistant using this integration.
@@ -35,20 +40,22 @@ The integration's discovery step will usually find shades on your network automa
 - **Via the PowerShades App (Recommended)**: Open the official PowerShades mobile app, navigate to your desired shade, select Enable Configuration, and confirm the prompt. Scroll down to view the assigned IP address.
 - **Via Your Router's DHCP Client List**: Log into your network router's administration panel and check the connected devices list. Look for a device manufactured by "Wideband Labs LLC" — this is likely your PowerShades device.
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
-### HACS Installation (recommended)
+### Marketplace Installation (recommended)
 
-This integration can be installed via HACS as a custom repository:
+PowerShades is in the Home Assistant Marketplace, which is built into Home Assistant 2026.11 and later (it replaced HACS). Click this button to open it there:
 
-1. In HACS, go to **Settings** → **Repositories**
-2. Click the **+** button to add a new repository
-3. Enter the repository URL: `https://github.com/vemboy200/hass-powershades`
-4. Select **Integration** as the category
-5. Click **Add**
-6. Once added, search for "PowerShades" in HACS
-7. Click **Download**
-8. Restart Home Assistant
+[![Open your Home Assistant instance and show this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=vemboy200&repository=hass-powershades&category=integration)
+
+Or find it yourself:
+
+1. Go to **Settings** → **Marketplace** and search for "PowerShades"
+2. Select it, then select **Install**
+3. The setup page opens once it's installed. If you close it, see [Configuration](#configuration) to add your shades later
+
+On Home Assistant 2026.10, open **HACS** instead, search for "PowerShades", select **Download**, then restart Home Assistant.
 
 **Note**: This integration uses semantic versioning with proper GitHub releases. See the [Releases](https://github.com/vemboy200/hass-powershades/releases) page for the latest version.
 
@@ -57,6 +64,7 @@ This integration can be installed via HACS as a custom repository:
 1. Download this repository (clone or download ZIP)
 2. Copy the `custom_components/powershades` folder to your Home Assistant `config/custom_components/` directory
 3. Restart Home Assistant
+<!-- ha-marketplace:exclude-end -->
 
 ## Supported Devices
 Any PoE Powershade shade with UDP communication enabled, on the same local network as Home Assistant.
@@ -110,7 +118,7 @@ Two more diagnostic binary sensors are also available. **Motor Awake** (disabled
 
 **Speed** (40-100%, enabled by default, Number platform) sets the shade's motor speed - the same "Speed (%)" field in the official PowerShades app. Unlike everything else in this integration, writing it requires unlocking a privileged command on the device first (Admin Access, a fixed factory key sent immediately before the actual command). The valid range is 40-100 - the official app itself refuses anything lower, so values below 40 are rejected before anything is sent. This is currently only implemented for **Gen 1** hardware: Gen 1 and Gen 2 firmware handle this write completely differently (confirmed from the official app's own code), and Gen 2's behavior hasn't been verified, so the Speed number isn't created on other shades. Before v1.1.8 it was created on Gen 2 too, but it always showed unknown and failed when set, so updating removes it there. The write carries the shade's whole motor config, so the current config is read first and only the speed is changed - before 1.1.4 the official app's fixed Gen 1 template was sent instead, which also halved the power the shade uses for the last stretch of travel, making it visibly crawl through the final ~1% of every move. Unlike the disabled-by-default entities above, this one is enabled out of the box and left uncategorized (shown under Controls, not Configuration) - it's meant for active use, e.g. a slower speed for quiet nighttime automations and a faster one for manual operation.
 
-The cover entity also supports a Slow/Medium/Fast `speed` option (40%/70%/100%) on `cover.open_cover`, `cover.close_cover`, and `cover.set_cover_position`, using Home Assistant's built-in [cover speed feature](https://github.com/home-assistant/architecture/discussions/789) - the shade's speed is set to match right before the move. This only appears on **Gen 1** hardware, for the same reason as the Speed number above, and requires **Home Assistant 2026.10 or later** (`hacs.json` declares this minimum version for HACS installs; there's no equivalent check for a manual install on an older core - the entity would just fail to reference `CoverEntityFeature.SPEED` on setup in that case).
+The cover entity also supports a Slow/Medium/Fast `speed` option (40%/70%/100%) on `cover.open_cover`, `cover.close_cover`, and `cover.set_cover_position`, using Home Assistant's built-in [cover speed feature](https://github.com/home-assistant/architecture/discussions/789) - the shade's speed is set to match right before the move. This only appears on **Gen 1** hardware, for the same reason as the Speed number above, and requires **Home Assistant 2026.10 or later** (`hacs.json` declares this minimum version for Marketplace and HACS installs; there's no equivalent check for a manual install on an older core - the entity would just fail to reference `CoverEntityFeature.SPEED` on setup in that case).
 
 Unlike some other integrations' equivalent of this feature, the shade's motor speed is a persistent device setting, not something scoped to a single move - so a speed-carrying move otherwise leaves every later move (manual switch, the official app, another automation without a `speed` argument) running at whatever preset was last used. Two more entities (Gen 1 only, same as above) let you control that: **Reset Speed After Move** (Switch platform, enabled by default) and **Reset Speed To** (Number platform, 40-100%, enabled by default, seeded from the current Speed value at setup). With the switch on, once a speed-carrying move actually finishes - detected by polling Debug Info more tightly than the normal 10-second cycle until the motor reports idle and the position stops changing - the speed is set back to the Reset Speed To value. If the shade never reports idle within 2 minutes, the reset is skipped and the preset speed is left as-is rather than guessing; if Home Assistant restarts mid-move, the same thing happens, since there's nothing to resume the wait after a restart.
 
@@ -269,13 +277,13 @@ In practice, on a Gen 1 shade (firmware 109), "solid" lasts about 2 minutes afte
 
 The LED Color sensor is read every 10 seconds, so it can't count blinks. It only shows short green blips. To read a code, watch the shade itself.
 
-### HACS Installation Issues
+### Marketplace Installation Issues
 
-If you encounter errors when installing via HACS:
+If you encounter errors when installing from the Marketplace (or HACS on Home Assistant 2026.10):
 
 1. **Version Error**: Ensure the repository has a proper release tag (see the [Releases](https://github.com/vemboy200/hass-powershades/releases) page)
-2. **Repository Not Found**: Verify the repository URL is correct and the repository is public
-3. **Download Failed**: Try refreshing HACS and clearing the cache
+2. **PowerShades Not Showing Up**: The Marketplace checks its catalog for updates every 6 hours, so try again later
+3. **Download Failed**: Check that Home Assistant can reach GitHub, then try again
 
 ### Debug Logging
 
@@ -292,13 +300,13 @@ If you stop the debuging log from the Home Assistant Companion App it should aut
 
 ## Removing This Integration
 
-Removing this integration is the same as most HACS integrations:
+Removing this integration is the same as most Marketplace integrations:
 
 - Go to **Settings** → **Devices & Services** and select the PowerShades integration card.
 - From the list of devices, select the PowerShades entry.
 - Next to the entry, select the three-dot menu, then select **Delete**.
 - Repeat steps 2 and 3 for every entry you have
-- If installed through HACS, go to HACS, select the three-dot menu for this integration, then select **Remove**.
+- If you installed it through the Marketplace (or HACS on Home Assistant 2026.10), uninstall **PowerShades** there.
 - If you did a manual installation, delete the `custom_components/powershades` folder,
 - Then (regradless of installtion method) restart Home Assistant to clear the cache.
 
