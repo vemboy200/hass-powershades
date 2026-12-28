@@ -81,6 +81,9 @@
         "rename_empty_name": {
             "message": "Shade at {ip_address} returned an empty name."
         },
+        "sync_names_failed": {
+            "message": "Could not rename: {shades}. Check that each shade is online and that its name is 1-50 ASCII characters. The log has the reason for each one."
+        },
         "update_timeout": {
             "message": "Shade at {ip_address} did not reply: {error}"
         },

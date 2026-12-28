@@ -81,6 +81,9 @@
         "rename_empty_name": {
             "message": "La persiana en {ip_address} devolvió un nombre vacío."
         },
+        "sync_names_failed": {
+            "message": "No se pudo cambiar el nombre de: {shades}. Comprueba que cada persiana esté en línea y que su nombre tenga entre 1 y 50 caracteres ASCII. El registro indica el motivo de cada una."
+        },
         "update_timeout": {
             "message": "La persiana en {ip_address} no respondió: {error}"
         },

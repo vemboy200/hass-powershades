@@ -550,14 +550,41 @@ class PowerShadesCoordinator(DataUpdateCoordinator[PowerShadesData]):
             title=f"PowerShade {confirmed}",
         )
         device_registry = dr.async_get(self.hass)
-        device = device_registry.async_get_device(
-            identifiers=self.device_info["identifiers"]
+        device = device_registry.async_get_device_by_identifier(
+            (DOMAIN, self.entry_id), self.entry_id
         )
         if device is not None:
             device_registry.async_update_device(
                 device.id, name=f"PowerShade {confirmed}"
             )
         _LOGGER.info("Renamed shade %s to %r", self.ip_address, confirmed)
+
+    async def async_sync_shade_name(self, name: str) -> bool:
+        """Rename the shade unless it already has this name.
+
+        Returns whether it was renamed. Asks the shade instead of trusting
+        the stored name, which goes stale when another app renames it.
+        """
+        try:
+            reply = await self.connection.async_request(
+                OP_GET_SHADE_NAME, GET_SHADE_NAME_PAYLOAD
+            )
+        except PowerShadesTimeoutError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="command_not_acknowledged",
+                translation_placeholders={"ip_address": self.ip_address},
+            ) from err
+        if parse_shade_name_reply(reply) == name:
+            return False
+        await self.async_set_shade_name(name)
+        if self.device_name != name:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="rename_not_confirmed",
+                translation_placeholders={"ip_address": self.ip_address},
+            )
+        return True
 
     async def async_check_for_update(self) -> None:
         """Ask the device to check its own cloud dashboard for newer

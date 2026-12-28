@@ -18,6 +18,20 @@ set_shade_name:
       required: true
       selector:
         text:
+sync_shade_names:
+  name: Sync Shade Names
+  description: Copy the names you gave your shades in Home Assistant onto the shades themselves, one at a time. Shades you never renamed in Home Assistant and shades that already have the right name are left alone.
+  fields:
+    entity_id:
+      name: Entities
+      description: The PowerShades cover entities to sync. Leave empty for every shade.
+      example: "cover.powershade_living_room"
+      required: false
+      selector:
+        entity:
+          multiple: true
+          domain: cover
+          integration: powershades
 set_server_hostname:
   name: Set Server Hostname
   description: Set the DNS hostname the shade resolves for its own outbound connections (1-120 letters, digits, dots, hyphens or underscores, with no https or slash or port or spaces), including Check for Updates - most usefully to correct it back to PowerShades' own domain (dashboard.powershades.com on Gen 1, cloudserver.powershades.com on Gen 2) if the untrusted-server-hostname repair issue has fired. Admin-only. This setting is unauthenticated on the device, so double-check the value before sending it.
