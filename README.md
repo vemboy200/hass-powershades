@@ -1,4 +1,7 @@
 # PowerShades Home Assistant Integration
+
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/default)
+
 The Home Assistant Powershades integration allows to control your [Powershades](https://powershades.com) shades. This integration is tested with PoE Powershades controllers. The underlying protocol also recognizes an RF hub, but its behavior with Home Assistant hasn't been verified, since the maintainer doesn't have access to that hardware.
 
 If you have RF shades it is recommended you buy a [Bond Bridge](https://bondhome.io/) and connect your RF shades using that, then connect it to Home Assistant using the [built in integration](https://www.home-assistant.io/integrations/bond/). If you already have Powershade's RF Hub, please open an issue and report what the results are trying to connect the hub to Home Assistant using this integration.
@@ -39,16 +42,17 @@ The integration's discovery step will usually find shades on your network automa
 
 ### HACS Installation (recommended)
 
-This integration can be installed via HACS as a custom repository:
+This integration is in the default HACS store, so there's no need to add a custom repository. Click this button to open it in HACS:
 
-1. In HACS, go to **Settings** → **Repositories**
-2. Click the **+** button to add a new repository
-3. Enter the repository URL: `https://github.com/vemboy200/hass-powershades`
-4. Select **Integration** as the category
-5. Click **Add**
-6. Once added, search for "PowerShades" in HACS
-7. Click **Download**
-8. Restart Home Assistant
+[![Open your Home Assistant instance and open this repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=vemboy200&repository=hass-powershades&category=integration)
+
+Or find it yourself:
+
+1. Open HACS and search for "PowerShades"
+2. Select it, then click **Download**
+3. Restart Home Assistant
+
+If you already added it as a custom repository, you don't need to reinstall it.
 
 **Note**: This integration uses semantic versioning with proper GitHub releases. See the [Releases](https://github.com/vemboy200/hass-powershades/releases) page for the latest version.
 
@@ -274,7 +278,7 @@ The LED Color sensor is read every 10 seconds, so it can't count blinks. It only
 If you encounter errors when installing via HACS:
 
 1. **Version Error**: Ensure the repository has a proper release tag (see the [Releases](https://github.com/vemboy200/hass-powershades/releases) page)
-2. **Repository Not Found**: Verify the repository URL is correct and the repository is public
+2. **PowerShades Not Showing Up**: HACS may not have refreshed its store list yet, so wait a bit or restart Home Assistant, then search again
 3. **Download Failed**: Try refreshing HACS and clearing the cache
 
 ### Debug Logging
