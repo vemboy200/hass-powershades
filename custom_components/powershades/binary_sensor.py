@@ -55,7 +55,7 @@ BINARY_SENSORS: tuple[PowerShadesBinarySensorDescription, ...] = (
         entity_registry_enabled_default=False,
         # True while the shade gets PoE. One Gen 1 shade kept answering polls
         # with PoE cut at the switch, and this read False while it ran on its
-        # battery. Whether every PoE shade has a battery is unconfirmed.
+        # battery. Gen 2 is untested.
         value_fn=lambda data: data.io_poe_status,
     ),
 )
