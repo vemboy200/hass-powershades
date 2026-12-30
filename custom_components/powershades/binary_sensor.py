@@ -53,11 +53,9 @@ BINARY_SENSORS: tuple[PowerShadesBinarySensorDescription, ...] = (
         device_class=BinarySensorDeviceClass.BATTERY_CHARGING,
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
-        # Reads True whenever PoE is present and negotiated normally, which
-        # in practice is true almost the entire time the shade is reachable
-        # at all - a full PoE loss also means no power to answer polls. The
-        # case this actually catches is a degraded/under-negotiated PoE
-        # link the shade is still limping along on.
+        # True while the shade gets PoE. PoE shades have a battery: with PoE
+        # cut at the switch, a Gen 1 shade kept answering polls and this
+        # read False, so off means the shade is running on its battery.
         value_fn=lambda data: data.io_poe_status,
     ),
 )
