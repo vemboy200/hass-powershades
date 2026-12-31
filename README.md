@@ -175,7 +175,7 @@ Besides the standard cover services, the integration provides `powershades.set_s
 
 - PowerShades devices send replies and asynchronous move feedback only to the **last controller that sent them a command** (the "UDP subscriber"). Avoid running PowerShades Config.NET or another driver at the same time as Home Assistant — control still works, but live position feedback may intermittently lag until the next poll.
 - This will cause a problem with other hubs using the UDP communication (ex: Control4) that rely soley on the push data, to have the wrong state of the shade.
-Push data is sent every 10 seconds so updates are not instant
+- Position updates during a move are not instant. The shade sends its position roughly every 10 seconds while it's moving, plus once when it arrives.
 - The shade must be on the same network subnet as Home Assistant, or UDP broadcast traffic must be routed between subnets.
 - Only PoE Shades are fully supported, so it is recommened that you connect your RF Powershades to Home Assistant using a Bond Bridge, and report what went wrong when adding your Powershades RF bridge.
 - Reset Speed After Move waits up to 2 minutes for the shade to report idle before resetting the speed; if Home Assistant restarts during that wait, the reset doesn't happen and the speed stays at whatever preset was last used until the next speed-carrying move overwrites it.
@@ -183,12 +183,12 @@ Push data is sent every 10 seconds so updates are not instant
 
 ### Data Updates
 
-The shade pushes its status to Home Assistant in real time whenever Home Assistant is the one controlling it (the "UDP subscriber"). On top of that, Home Assistant polls the shade every 10 seconds so that changes made by another controller — such as the PowerShades app or a Control4 system — are also picked up. Each poll cycle also makes a second, best-effort request (Get Debug Info) for the Green LED state and the real motor state used by the cover's opening/closing indication; if that second request times out the rest of the update still succeeds, just without refreshing those two values.
+The shade pushes its position and battery voltage to Home Assistant while it's moving, as long as Home Assistant is the last controller that sent it a command (the "UDP subscriber"). It doesn't push while it's sitting still. On top of that, Home Assistant polls the shade every 10 seconds so that changes made by another controller — such as the PowerShades app or a Control4 system — are also picked up. Each poll is a single request (Get Debug Info), which returns the position, battery voltage, LED state and motor state together. The LED and motor state are never pushed, so they only update when Home Assistant polls.
 
 Home Assistant's `iot_class` manifest field only allows a single value, and this integration declares `local_push`. In practice though, its behavior has something in common with both of Home Assistant's local classifiers:
 
-- **Local Push**: while Home Assistant is the "UDP subscriber", the shade pushes its status roughly every 10 seconds on its own, and also sends an extra push the instant it reaches the position it was told to move to — so Home Assistant finds out a move finished without waiting for its next poll.
-- **Local Polling**: the 10-second poll is what catches position changes made by another controller — without it, those changes would go unnoticed until the next Home Assistant-issued command.
+- **Local Push**: while Home Assistant is the "UDP subscriber", the shade pushes its status roughly every 10 seconds during a move, and also sends an extra push the instant it reaches the position it was told to move to — so Home Assistant finds out a move finished without waiting for its next poll.
+- **Local Polling**: the 10-second poll keeps everything up to date while the shade is sitting still, and is what catches position changes made by another controller — without it, those changes would go unnoticed until the next Home Assistant-issued command.
 
 The cover's "Opening"/"Closing"/"Open"/"Closed" state is read directly from the device rather than guessed: `is_closed` comes straight from the reported position (0%), and the opening/closing indication comes from the shade's own `motor_state` field (idle, moving up, or moving down) obtained via Get Debug Info — no heuristic or position-delta guessing is involved.
 
