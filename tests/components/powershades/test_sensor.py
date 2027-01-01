@@ -73,8 +73,8 @@ async def test_sensor_values_when_enabled(hass: HomeAssistant, config_entry) -> 
     voltage_state = hass.states.get("sensor.powershade_bedroom_shade_voltage")
     battery_state = hass.states.get("sensor.powershade_bedroom_shade_battery")
 
-    assert voltage_state.state == "3700"
-    assert battery_state.state == str(battery_percentage(3700))
+    assert voltage_state.state == "12285"
+    assert battery_state.state == str(battery_percentage(12285))
 
 
 async def test_led_color_disabled_by_default(hass: HomeAssistant, config_entry) -> None:
