@@ -102,7 +102,7 @@ Each shade also gets buttons for:
 
 ### Diagnostic Entities
 
-Battery percentage and battery voltage are available as diagnostic sensor entities (disabled by default — enable them from the device page). Note: in versions before 0.2.0 these values were exposed as attributes on the cover entity; templates referencing `battery_percentage`/`battery_voltage_mv` cover attributes should switch to the sensors.
+Battery percentage and battery voltage are available as diagnostic sensor entities (disabled by default — enable them from the device page). 100% is 12.2 V, measured on Gen 1 shades. 0% is 10.0 V, which is an estimate, since no shade has been run all the way down. Gen 2 hasn't been checked and may need a different scale, so if you have one, please share its voltage in [#44](https://github.com/vemboy200/hass-powershades/issues/44). Note: in versions before 0.2.0 these values were exposed as attributes on the cover entity; templates referencing `battery_percentage`/`battery_voltage_mv` cover attributes should switch to the sensors.
 
 An LED Color sensor (disabled by default — enable it from the device page) mirrors the shade's two physical status LEDs (green and red) as a single sensor with four states: `off`, `green`, `red`, and `yellow` (both LEDs on at once) — useful since these LEDs can turn on unpredictably and aren't otherwise visible unless you're standing in front of the shade.
 
