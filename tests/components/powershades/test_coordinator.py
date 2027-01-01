@@ -71,9 +71,9 @@ def coordinator(hass, mock_connection):
 
 def test_data_from_status_basic(coordinator) -> None:
     """A status packet is turned into position/battery data."""
-    data = coordinator._data_from_status(StatusReply(position=42, battery_mv=3700))
+    data = coordinator._data_from_status(StatusReply(position=42, battery_mv=12285))
     assert data.position == 42
-    assert data.battery_mv == 3700
+    assert data.battery_mv == 12285
     assert data.battery_percentage is not None
 
 
@@ -86,7 +86,7 @@ def test_data_from_status_carries_forward_debug_info(coordinator) -> None:
             io_green_led=True, io_red_led=True, motor_state=2, error_list=[9, 21]
         )
     )
-    data = coordinator._data_from_status(StatusReply(position=50, battery_mv=3700))
+    data = coordinator._data_from_status(StatusReply(position=50, battery_mv=12285))
     assert data.io_green_led is True
     assert data.io_red_led is True
     assert data.motor_state == 2
@@ -113,7 +113,7 @@ def test_data_from_status_settles_motor_state_at_limit(
         coordinator_module.PowerShadesData(motor_state=motor_state)
     )
     data = coordinator._data_from_status(
-        StatusReply(position=position, battery_mv=3700)
+        StatusReply(position=position, battery_mv=12285)
     )
     assert data.motor_state == expected
 

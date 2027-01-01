@@ -62,7 +62,7 @@ def mock_device_info():
         yield mock
 
 
-def status_packet(position: int = 50, battery_mv: int = 3700) -> bytes:
+def status_packet(position: int = 50, battery_mv: int = 12285) -> bytes:
     """Build a Get Status reply packet with the given position and battery."""
     payload = struct.pack(
         "<hhHHIIIhII", position, 0, 0, battery_mv, 0, 0, 0, 20, position, 0
@@ -84,7 +84,7 @@ def debug_info_packet(
     poe_status: bool = True,
     motor_state: int = 0,
     current_percent: int = 50,
-    battery_mv: int = 3700,
+    battery_mv: int = 12285,
     error_codes: list[int] | None = None,
     velocity_rpm: int = 0,
     desired_rpm: int = 0,
